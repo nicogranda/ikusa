@@ -379,6 +379,13 @@ switch ($page) {
 
     case 'webhook':
         ob_end_clean();
+        if (($_GET['action'] ?? '') === 'whatsapp') {
+            session_write_close();
+            require_once '../app/src/Domains/SocialInbox/WhatsAppController.php';
+            (new \App\Domains\SocialInbox\WhatsAppController($mysqli))->handle();
+            exit;
+        }
+
         require_once '../app/src/Domains/SocialInbox/WebhookController.php';
 
         $controller = new \App\Domains\SocialInbox\WebhookController($mysqli);
