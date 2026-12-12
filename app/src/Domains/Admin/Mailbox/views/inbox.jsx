@@ -12,6 +12,7 @@ import {
   SquarePen,
   Star,
   Reply,
+  Sparkles,
   ArrowLeft,
   RefreshCw,
   Megaphone,
@@ -135,6 +136,10 @@ function App() {
       if (r.error) throw Error(r.error);
       return r;
     }
+    if (action === "ai")
+      return {
+        body: "Hola Marina,\n\n¿En qué formatos necesitas las versiones para redes sociales?",
+      };
     let row = db.rows.find((x) => x.id === p.id);
     if (action === "read") {
       row.unread = false;
@@ -192,6 +197,22 @@ function App() {
     Q("");
     U(false);
   }
+  function replyTo(ai) {
+    const original = m;
+    run(async () => {
+      if (ai) N("Preparando respuesta…");
+      const body = ai
+        ? (await api("ai", { id: original.id, reply: original.reply })).body
+        : "";
+      N("");
+      compose({
+        email: original.email,
+        subject: "Re: " + original.subject.replace(/^re:\s*/i, ""),
+        reply: original.reply,
+        body,
+      });
+    });
+  }
   function compose(obj = {}) {
     V(false);
     E({ email: "", subject: "", body: "", ...obj });
@@ -247,7 +268,7 @@ function App() {
         <h1>
           ikusa<i>.</i> <small>MAIL</small>
         </h1>
-        <button className="primary" onClick={() => compose()}>
+        <button disabled={busy} className="primary" onClick={() => compose()}>
           <SquarePen /> Redactar
         </button>
         {folders.map((name, i) => {
@@ -267,7 +288,11 @@ function App() {
           );
         })}
         <footer>
-          <a style={{color:"white"}} href="https://ikusa.net/webmail">Webmail</a><br/><br/>
+          <a style={{ color: "white" }} href="https://ikusa.net/webmail">
+            Webmail
+          </a>
+          <br />
+          <br />
           Nicolás Granda
           <br />
           <small>contact@ikusa.net</small>
@@ -436,19 +461,27 @@ function App() {
                     </div>
                   </div>
                   <pre>{m.body}</pre>
-                  <button
-                    className="primary"
-                    onClick={() =>
-                      compose({
-                        email: m.email,
-                        subject: "Re: " + m.subject.replace(/^re:\s*/i, ""),
-                        reply: m.reply,
-                      })
-                    }
-                  >
-                    <Reply />
-                    Responder
-                  </button>
+                  <div className="tools">
+                    <button
+                      disabled={busy}
+                      className="primary"
+                      onClick={() => replyTo(false)}
+                    >
+                      <Reply />
+                      Responder
+                    </button>
+                    {[0, 1, 2].includes(f) && (
+                      <button
+                        disabled={busy}
+                        style={{ border: "1px solid #ccc" }}
+                        title="Envía el asunto y el texto de este correo a OpenAI para preparar un borrador"
+                        onClick={() => replyTo(true)}
+                      >
+                        <Sparkles />
+                        Responder con IA
+                      </button>
+                    )}
+                  </div>
                 </>
               ) : (
                 <center>

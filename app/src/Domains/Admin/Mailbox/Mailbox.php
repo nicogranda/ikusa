@@ -285,6 +285,11 @@ final class Mailbox extends Model
         $o =
             imap_fetch_overview($c, (string) $id, FT_UID)[0] ??
             throw new RuntimeException();
+        if ($a === "ai") {
+            if (!in_array($f,[0,1,2],true)||($o->message_id??"")!==($p["reply"]??"")) return ["error"=>"Vuelve a abrir el mensaje recibido."];
+            require_once __DIR__."/ReplyAI.php";
+            return ReplyAI::draft(imap_utf8($o->subject??""),$this->plain($c,$id,imap_fetchstructure($c,$id,FT_UID)));
+        }
         if ($a === "read") {
             $body = $this->plain($c, $id, imap_fetchstructure($c, $id, FT_UID));
             imap_setflag_full($c, (string) $id, "\\Seen", ST_UID);

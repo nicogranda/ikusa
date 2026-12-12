@@ -28,13 +28,22 @@ for (const dir of ["../../app/src/Domains/Admin/Mailbox"])
           await click(s);
         };
       await click("Marina López");
-      await p.getByText("Responder").waitFor();
+      await p.getByText("Responder",{exact:true}).waitFor();
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
       if (width > 700) await p.screenshot({ path: "../IKUSA.png" });
+      await click("Responder con IA");
+      assert(
+        (await p.locator("textarea").inputValue()).includes("Hola Marina"),
+      );
+      assert.equal(
+        await p.locator('[aria-label="Para"]').inputValue(),
+        "demo0@example.com",
+      );
+      await p.locator("form.modal header button").click();
       await click("Responder");
       await p.fill("textarea", "Hola Marina");
       await click("Vista previa");
