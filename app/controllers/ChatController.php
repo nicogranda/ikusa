@@ -1,18 +1,17 @@
 <?php
-ini_set('display_errors', 1);
+
 error_reporting(E_ALL);
 
 require_once "../app/models/Chat.php";
 require_once "../app/services/OpenAIService.php";
 
-require_once __DIR__ . '/../src/Shared/Config/Connection.php';
+
 class ChatController {
 
     private $chatModel;
     private $openai;
 
-    public function __construct() {
-        $mysqli = \Src\Shared\Config\Connection::get(); // ✅ usa el Singleton
+    public function __construct(mysqli $mysqli) {
         $this->chatModel = new Chat($mysqli);
         $this->openai = new OpenAIService();
     }
@@ -30,7 +29,8 @@ class ChatController {
         $input = json_decode(file_get_contents("php://input"), true);
         $userMessage = $input['message'] ?? '';
 
-        if (!$userMessage) {
+        if (!is_string($userMessage) || trim($userMessage) === '') {
+            http_response_code(400);
             header('Content-Type: application/json');
             echo json_encode(['error' => 'Mensaje vacío']);
             return;

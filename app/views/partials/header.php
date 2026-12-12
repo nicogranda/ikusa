@@ -291,9 +291,21 @@ header.scrolled .logo svg{
 /* ── CHATBOT ── */
 #chatbot-widget {
     position: fixed;
-    bottom: 20px;
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px));
     right: 20px;
     z-index: 999;
+}
+
+#accessibility-toggle.accessibility-toggle {
+    position: fixed;
+    left: auto;
+    right: 87px;
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+    width: 55px;
+    height: 55px;
+    box-sizing: border-box;
+    background-color: #f15a24;
+    color: #171717;
 }
 
 #chatbot-toggle {
@@ -473,14 +485,16 @@ document.addEventListener('DOMContentLoaded', function() {
         addMessage('user', text);
         input.value = '';
 
-        fetch('/index.php?page=chat&action=send', {
+        fetch(<?= json_encode(route_url('index.php?page=chat&action=send')) ?>, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json; charset=UTF-8' },
             body: JSON.stringify({ message: text })
         })
-        .then(function(res) { return res.json(); })
+        .then(function(res) { return res.json().catch(function() {
+                return {error: 'invalid_json'};
+            }); })
         .then(function(data) {
-            addMessage('bot', data.response || 'Sin respuesta');
+            addMessage('bot', data.response || (data.error === 'invalid_json' ? 'Respuesta del servidor no válida.' : 'Chat temporalmente no disponible.'));
         })
         .catch(function() {
             addMessage('bot', 'Error de conexión');
