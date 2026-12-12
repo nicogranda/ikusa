@@ -268,7 +268,7 @@
                 <div id="collapseEmail" class="accordion-collapse collapse" data-bs-parent="#ikusaAccordion">
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item"><a href="index.php?page=E-mail&action=create">Create</a></li>
-                        <li class="list-group-item"><a href="https://ikusa.net/webmail" target="_blank" rel="noopener">Read</a></li>
+                        <li class="list-group-item"><a href="inbox.php" target="_blank" rel="noopener">Inbox</a></li>
                     </ul>
                 </div>
             </div>

@@ -1,0 +1,27 @@
+{
+  "name": "ikusa",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.cjs",
+    "build": "esbuild ../../app/src/Domains/Admin/Mailbox/views/inbox.jsx --bundle --loader:.html=text --minify --outfile=../../public_html/admin/inbox.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.91.0",
+    "php-parser": "^3.7.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@prettier/plugin-php": "^0.26.0",
+    "@sparticuz/chromium": "^158.0.1",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2"
+  }
+}
