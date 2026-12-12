@@ -15,6 +15,14 @@ $twitter_title = $seoData['twitter_title'] ?? '';
 $twitter_description = $seoData['twitter_description'] ?? '';
 $twitter_image = $seoData['twitter_image'] ?? '';
 
+$sharePath = rtrim(parse_url($currentUrl ?? '', PHP_URL_PATH) ?: '', '/');
+if ($sharePath === route_url('en/atlanta-seo-company')) {
+    $title = $og_title = $twitter_title = 'Atlanta SEO Company for Local Businesses | Ikusa';
+    $og_image = $twitter_image = 'assets/img/services/seo-company/atlanta-marta.webp';
+} elseif ($sharePath === route_url('en')) {
+    $og_image = $twitter_image = 'assets/img/logo.png';
+}
+
 $schema = $schema ?? '{}';
 $currentUrl = $currentUrl ?? '';
 $site['url'] = $site['url'] ?? '';
@@ -44,13 +52,13 @@ $robots = in_array($host, ['localhost', '127.0.0.1'], true) ? 'noindex, nofollow
 <meta property="og:url" content="<?= htmlspecialchars($currentUrl, ENT_QUOTES, 'UTF-8'); ?>">
 <meta property="og:title" content="<?= htmlspecialchars($og_title, ENT_QUOTES, 'UTF-8'); ?>">
 <meta property="og:description" content="<?= htmlspecialchars($og_description, ENT_QUOTES, 'UTF-8'); ?>">
-<meta property="og:image" content="<?= htmlspecialchars($site['url'] . '/' . $og_image, ENT_QUOTES, 'UTF-8'); ?>">
+<meta property="og:image" content="<?= htmlspecialchars(rtrim($site['url'] ?: 'https://ikusa.net', '/') . '/' . $og_image, ENT_QUOTES, 'UTF-8'); ?>">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= htmlspecialchars($twitter_title, ENT_QUOTES, 'UTF-8'); ?>">
 <meta name="twitter:description" content="<?= htmlspecialchars($twitter_description, ENT_QUOTES, 'UTF-8'); ?>">
-<meta name="twitter:image" content="<?= htmlspecialchars($site['url'] . '/' . $twitter_image, ENT_QUOTES, 'UTF-8'); ?>">
+<meta name="twitter:image" content="<?= htmlspecialchars(rtrim($site['url'] ?: 'https://ikusa.net', '/') . '/' . $twitter_image, ENT_QUOTES, 'UTF-8'); ?>">
 
 <!-- Cookie consent (debe cargar antes que cualquier script gated de abajo) -->
 <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/cookie-consent.css'), ENT_QUOTES, 'UTF-8') ?>">

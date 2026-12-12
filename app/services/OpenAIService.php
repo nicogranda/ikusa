@@ -3,11 +3,14 @@ class OpenAIService {
     private $apiKey;
 
     public function __construct() {
-        $this->apiKey = $_ENV['API_KEY_OPEN_AI'] ?? '';
+        $this->apiKey = ($_ENV['API_KEY_OPEN_AI'] ?? getenv('API_KEY_OPEN_AI')) ?: ($_ENV['OPENAI_API_KEY'] ?? getenv('OPENAI_API_KEY'));
     }
 
     public function sendMessage($messages){
 
+        if (!$this->apiKey) {
+            throw new RuntimeException('Missing chat credentials');
+        }
         $data = [
             "model" => "gpt-4.1-mini",
             "messages" => $messages,
@@ -19,6 +22,8 @@ class OpenAIService {
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 30,
             CURLOPT_HTTPHEADER => [
                 "Content-Type: application/json",
                 "Authorization: Bearer ".$this->apiKey
@@ -28,18 +33,13 @@ class OpenAIService {
 
         $response = curl_exec($ch);
 
-        if(curl_errno($ch)){
-            return "Curl error: " . curl_error($ch);
-        }
-
+        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $errno = curl_errno($ch);
         curl_close($ch);
-
-        $result = json_decode($response,true);
-
-        if(isset($result['error'])){
-            return "API Error: ".$result['error']['message'];
+        if ($errno || $status !== 200) {
+            throw new RuntimeException('Chat upstream failed', $errno ?: $status);
         }
-
-        return $result['choices'][0]['message']['content'] ?? "Sin respuesta";
+        $result = json_decode($response, true, 512, JSON_THROW_ON_ERROR);
+        return $result['choices'][0]['message']['content'] ?? '';
     }
 }

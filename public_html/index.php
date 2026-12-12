@@ -62,6 +62,31 @@ error_reporting(E_ALL);
 //require_once __DIR__ . '/../app/src/Shared/Model.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// Chat JSON must not pass through page resolution, SEO or HTML rendering.
+if (($_GET['page'] ?? '') === 'chat' && ($_GET['action'] ?? '') === 'send') {
+    ini_set('display_errors', '0');
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Allow: POST');
+        http_response_code(405);
+        exit('{"error":"method"}');
+    }
+    try {
+        require_once __DIR__ . '/../app/config/env.php';
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        require __DIR__ . '/../app/config/connection.php';
+        require_once __DIR__ . '/../app/controllers/ChatController.php';
+        (new ChatController($mysqli))->send();
+    } catch (Throwable $e) {
+        ob_clean();
+        error_log(sprintf('Chat %s code=%s at %s:%d', get_class($e), $e->getCode(), basename($e->getFile()), $e->getLine()));
+        http_response_code(503);
+        echo '{"error":"unavailable"}';
+    }
+    exit;
+}
+
 // Cargar variables de entorno
 require_once '../app/config/env.php'; 
 
@@ -393,14 +418,7 @@ switch ($page) {
         exit;    
         
     case 'chat':
-        require_once "../app/controllers/ChatController.php";
-        $chatController = new ChatController();
-    
-        if (isset($_GET['action']) && $_GET['action'] === 'send') {
-            $chatController->send();
-        } else {
-            include '../app/views/chat.php';
-        }
+        include '../app/views/chat.php';
         break;
     
      

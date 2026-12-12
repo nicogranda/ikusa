@@ -182,7 +182,7 @@ $trustBar = [
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    font-weight:700;
+    font-weight:400;
     transition:.25s;
 }
 
