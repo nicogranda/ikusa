@@ -6,8 +6,24 @@ namespace App\Domains\Pricing;
 
 require_once __DIR__ . '/PricingData.php';
 
+require_once __DIR__ . '/Pricing.php';
+
 final class PricingController
 {
+    public static function index(\mysqli $db, string $language): void
+    {
+        $en = $language === 'en';
+        $t = static fn(string $es, string $eng): string => $en ? $eng : $es;
+        $h = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+        try {
+            $offers = (new Pricing($db))->offers($en);
+        } catch (\Throwable $error) {
+            error_log('Pricing: ' . $error->getMessage());
+            $offers = [];
+        }
+        require __DIR__ . '/views/index.php';
+    }
+
     /**
      * Obtiene el pricing correspondiente a la página actual.
      *
