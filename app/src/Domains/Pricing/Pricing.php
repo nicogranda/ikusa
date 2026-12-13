@@ -10,16 +10,19 @@ final class Pricing extends \Src\Shared\Model
     public function offers(bool $english): array
     {
         $catalog = require __DIR__ . '/catalog.php';
+        $mapping = require __DIR__ . '/bindings.php';
         $ids = [];
         $offers = [];
         $stmt = $this->db->prepare('SELECT id, unit_value FROM products WHERE sku = ?');
         foreach ($catalog as $sku => $entry) {
-            $stmt->bind_param('s', $sku);
+            $actualSku = $mapping[$sku]['sku'] ?? $sku;
+            $stmt->bind_param('s', $actualSku);
             $stmt->execute();
             $rows = $stmt->get_result();
             if ($rows->num_rows !== 1) continue;
             $row = $rows->fetch_assoc();
             $id = (int)$row['id'];
+            if (isset($ids[$id])) throw new \LogicException('Duplicate product binding');
             $ids[$id] = $sku;
             $offers[$sku] = [
                 'id' => $id,
