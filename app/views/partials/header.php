@@ -8,6 +8,7 @@ $page = $_GET['page'] ?? 'home';
 |--------------------------------------------------------------------------
 */
 $darkHeaderPages = [
+    'precios', 'pricing',
     'contact',
     'admin',
     'rfq',
@@ -87,6 +88,7 @@ $headerClass = in_array($page, $darkHeaderPages)
         </div>
         
         <a href="<?= htmlspecialchars(route_url('es/proyectos'), ENT_QUOTES, 'UTF-8') ?>">Proyectos</a>
+        <a href="<?= htmlspecialchars(route_url($lang === 'en' ? 'en/pricing' : 'es/precios'), ENT_QUOTES, 'UTF-8') ?>"><?= $lang === 'en' ? 'Pricing' : 'Precios' ?></a>
         
         <a href="<?= htmlspecialchars(route_url('es/nosotros'), ENT_QUOTES, 'UTF-8') ?>">Quiénes somos?</a>
 
