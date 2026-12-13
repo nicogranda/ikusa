@@ -152,6 +152,17 @@ if ($newSystemTranslation) {
     ]);
 }
 
+if (in_array($page, ['precios', 'pricing'], true)) {
+    $lang = $page === 'pricing' ? 'en' : 'es';
+    $currentUrl = 'https://ikusa.net/' . $lang . '/' . $page;
+    $pricingTitle = $lang === 'en' ? 'SEO, ads and web design pricing | Ikusa' : 'Precios de SEO, publicidad y diseño web | Ikusa';
+    $pricingDescription = $lang === 'en' ? 'Compare services and estimate your project and monthly fees.' : 'Compara servicios y calcula la inversión inicial y mensual de tu proyecto.';
+    foreach (['', 'og_', 'twitter_'] as $prefix) {
+        $seoData[$prefix . 'title'] = $pricingTitle;
+        $seoData[$prefix . 'description'] = $pricingDescription;
+    }
+}
+
 if($page == 'branding-proposal' OR $page == "admin" OR $page == "chat") { }
 else {
     echo '<!DOCTYPE html><html lang="' . htmlspecialchars($lang) . '">';
@@ -164,6 +175,12 @@ error_log("PAGE VALUE: " . $page);
 
 
 switch ($page) {
+    case 'precios':
+    case 'pricing':
+        require_once __DIR__ . '/../app/src/Domains/Pricing/PricingController.php';
+        \App\Domains\Pricing\PricingController::index($mysqli, $lang);
+        break;
+
 
     case 'home':
         if ($newSystemTranslation
